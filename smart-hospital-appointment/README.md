@@ -38,4 +38,4 @@ The assessment provides doctor records but does not list patient records. The pr
 - Prevent overlapping bookings for the same doctor
 - Search, list, and cancel appointments
 - View appointments scheduled for the current date
-- Generate appointment and revenue reports, including an asynchronous report
+- Generate appointment statistics and revenue reports

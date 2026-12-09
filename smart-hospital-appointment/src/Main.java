@@ -8,15 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class Main {
@@ -53,11 +45,10 @@ public class Main {
                 case 7 -> cancelAppointment();
                 case 8 -> displayTodaysAppointments();
                 case 9 -> generateReport();
-                case 10 -> generateAsyncReport();
-                case 11 -> running = false;
-                case 12 -> showDoctorsAboveFee();
-                case 13 -> showDoctorsByFee();
-                default -> System.out.println("Please enter a number from 1 to 13.");
+                case 10 -> showDoctorsAboveFee();
+                case 11 -> showDoctorsByFee();
+                case 12 -> running = false;
+                default -> System.out.println("Please enter a number from 1 to 12.");
             }
             System.out.println();
         }
@@ -75,10 +66,9 @@ public class Main {
         System.out.println("7. Cancel appointment");
         System.out.println("8. Display today's appointments");
         System.out.println("9. Generate hospital report");
-        System.out.println("10. Generate async report");
-        System.out.println("11. Exit");
-        System.out.println("12. Show doctors with fees above Rs.600");
-        System.out.println("13. Sort doctors by consultation fee");
+        System.out.println("10. Show doctors with fees above Rs.600");
+        System.out.println("11. Sort doctors by consultation fee");
+        System.out.println("12. Exit");
     }
 
     private static void displayDoctors(List<Doctor> records) {
@@ -191,8 +181,9 @@ public class Main {
     }
 
     private static void generateReport() {
-        String report = buildStatisticsReport() + System.lineSeparator() + buildRevenueReport();
-        System.out.println(report);
+        System.out.println("HOSPITAL REPORT");
+        System.out.println(buildStatisticsReport());
+        System.out.println(buildRevenueReport());
     }
 
     private static String buildStatisticsReport() {
@@ -225,30 +216,6 @@ public class Main {
                 .mapToInt(Appointment::fee)
                 .sum();
         return "Total revenue: Rs." + revenue;
-    }
-
-    private static void generateAsyncReport() {
-        ExecutorService executor = Executors.newFixedThreadPool(2);
-        try {
-            Callable<String> statisticsTask = Main::buildStatisticsReport;
-            Callable<String> revenueTask = Main::buildRevenueReport;
-            Future<String> statistics = executor.submit(statisticsTask);
-            Future<String> revenue = executor.submit(revenueTask);
-            String statisticsReport = statistics.get();
-            String revenueReport = revenue.get();
-
-            Supplier<String> combinedReport = () -> statisticsReport + System.lineSeparator() + revenueReport;
-            Function<String, String> addTitle = report -> "ASYNC HOSPITAL REPORT" + System.lineSeparator() + report;
-            Consumer<String> printReport = System.out::println;
-            CompletableFuture.supplyAsync(combinedReport)
-                    .thenApply(addTitle)
-                    .thenAccept(printReport)
-                    .join();
-        } catch (Exception exception) {
-            System.out.println("The report could not be generated.");
-        } finally {
-            executor.shutdown();
-        }
     }
 
     private static long countByStatus(AppointmentStatus status) {
